@@ -134,6 +134,38 @@ export interface Secteur {
   vedettes: string[];
   travaux: FamilleTravaux[];
   municipalites: Municipalite[];
+  /** Contenu propre au secteur (voir SecteurLocal). Absent : la page reste sur le gabarit commun. */
+  local?: SecteurLocal;
+}
+
+/**
+ * Contenu écrit pour UN secteur, à partir de ce que l'équipe voit vraiment
+ * dans ses dossiers (peuplements, traitements prescrits, âge des plantations).
+ *
+ * Pourquoi : le 2026-12-01, Search Console montrait que les 17 pages de
+ * secteur, bâties sur le même gabarit, ne sortaient presque jamais sur les
+ * vraies recherches locales, et Google n'avait même pas indexé la page
+ * Beauce (« Détectée, actuellement non indexée »). Google traite des pages
+ * trop semblables comme des copies. Ce bloc donne à une page ce qu'aucune
+ * autre n'a. La Beauce sert de modèle; les autres secteurs suivront.
+ *
+ * Mêmes règles que le reste du fichier : aucun nombre de dossiers ni de
+ * clients, aucun avis de client (art. 61), rien qui laisse croire que CFRQ
+ * vend le bois, aucun délai promis.
+ */
+export interface SecteurLocal {
+  /** Description Google sur mesure (160 caractères au plus), à la place de la phrase générée. */
+  description: string;
+  /** Phrase sous le titre du haut de page, à la place de la phrase générique. */
+  accroche: string;
+  /** Portrait des forêts du secteur, tel que l'équipe le voit sur le terrain. */
+  portrait: { titre: string; paragraphes: string[] };
+  /** Les situations les plus courantes du secteur et ce qu'on y fait. */
+  situations: { titre: string; texte: string; lien?: { href: string; texte: string } }[];
+  /** Où se trouve le secteur : MRC, villes, agence. */
+  repere: string;
+  /** Questions propres au secteur, placées avant les questions communes. */
+  faq: { q: string; r: string }[];
 }
 
 const AGENCE_03 = "Agence des forêts privées de Québec 03";
@@ -463,9 +495,12 @@ export const SECTEURS: Secteur[] = [
     contexte:
       "En Beauce, le long de la rivière Chaudière, les érablières et les boisés de ferme font partie de l'identité de la région. Nos mandats vont de Saint-Lambert-de-Lauzon et Saint-Elzéar, dans La Nouvelle-Beauce, jusqu'à Saint-Victor et Saint-Côme-Linière. Cédric Maheu, ingénieur forestier de notre équipe, est Beauceron.",
     equipe: ["cedric-maheu", "camay-boisvert", "ann-renee-rheaume", "louis-chabot"],
-    vedettes: ["Saint-Elzéar", "Frampton", "Saint-Victor"],
+    vedettes: ["Sainte-Marie", "Beauceville", "Saint-Elzéar"],
     travaux: ["recolte", "eclaircieCom", "reboisement", "feuillus", "degagement", "paf"],
+    // Beauceville et Sainte-Marie ajoutées le 2026-12-01 (nouveaux dossiers
+    // depuis l'extraction du 30 septembre, même seuil que les autres).
     municipalites: [
+      { nom: "Beauceville", travaux: ["eclaircieCom", "recolte"] },
       { nom: "Courcelles-Saint-Évariste", travaux: ["eclaircieCom", "recolte"] },
       { nom: "Frampton", travaux: ["recolte", "eclaircieCom", "reboisement", "degagement"] },
       { nom: "Saint-Côme-Linière", travaux: ["recolte", "reboisement", "eclaircieCom"] },
@@ -475,7 +510,74 @@ export const SECTEURS: Secteur[] = [
       { nom: "Saint-Séverin", travaux: ["recolte", "feuillus"] },
       { nom: "Saint-Victor", travaux: ["degagement", "feuillus"] },
       { nom: "Sainte-Marguerite", travaux: ["recolte"] },
+      { nom: "Sainte-Marie", travaux: ["recolte"] },
     ],
+    // Source : PlaniLogix, prescriptions dont les lots sont dans les trois MRC
+    // beauceronnes (extraction du 2026-12-01). Ce qui revient le plus : l'aide
+    // à la mobilisation des bois (supervision de récolte), le martelage
+    // résineux, puis la 1re et la 2e éclaircie commerciale de plantations
+    // résineuses. Groupements les plus fréquents : plantations d'épinette
+    // blanche de 25 à 35 ans environ (aussi noire, rouge, de Norvège), puis
+    // sapinières et pessières mûres mélangées de feuillus intolérants, et
+    // quelques érablières à bouleau jaune (jardinage). Reboisement résineux
+    // après coupe. Saint-Georges : un seul dossier, sous le seuil de la liste,
+    // mais l'équipe y travaille, d'où sa mention dans le texte.
+    local: {
+      description:
+        "Boisé en Beauce, de Sainte-Marie à Saint-Georges ? Plantations à éclaircir, récolte, érablières : nos ingénieurs forestiers connaissent la forêt beauceronne.",
+      accroche:
+        "Un boisé en Beauce ? De Saint-Lambert-de-Lauzon à Saint-Georges, notre équipe d'ingénieurs forestiers et de techniciens forestiers éclaircit des plantations, prépare et supervise des récoltes et monte vos demandes d'aide financière.",
+      portrait: {
+        titre: "La forêt beauceronne, vue du terrain",
+        paragraphes: [
+          "En Beauce, les boisés privés s'étendent des terres agricoles de la vallée de la Chaudière jusqu'aux hauteurs des Appalaches. Dans ceux qu'on accompagne, un peuplement revient plus que tous les autres : la plantation d'épinettes. Épinette blanche surtout, mais aussi noire, rouge et de Norvège, plantées il y a 25 à 35 ans.",
+          "Beaucoup de ces plantations arrivent maintenant à l'âge de la première éclaircie commerciale, et les plus vieilles à la deuxième. C'est un moment qui ne revient pas : bien fait, il donne des arbres plus gros et plus payants à la récolte finale. Laissée trop dense, la plantation stagne.",
+          "On y trouve aussi des sapinières et des pessières arrivées à maturité, souvent mélangées de bouleau et de peuplier, qu'on récolte par coupes partielles ou qu'on renouvelle, et des érablières à bouleau jaune où l'on pratique le jardinage. Après une coupe, on reboise surtout en épinettes.",
+        ],
+      },
+      situations: [
+        {
+          titre: "Votre plantation a 25 ans ou plus ?",
+          texte:
+            "C'est souvent le moment de la première éclaircie commerciale. On retire une partie des tiges pour donner de la place aux plus belles, qui grossissent plus vite et prennent de la valeur. Les tiges retirées ont déjà une valeur commerciale.",
+          lien: { href: "/operation-forestieres", texte: "Nos opérations forestières" },
+        },
+        {
+          titre: "Une sapinière ou une pessière mûre ?",
+          texte:
+            "On prescrit la coupe, on marque à la peinture les arbres à récolter (le martelage) et on supervise le chantier. Vous savez d'avance ce qui sortira de votre boisé, et les sentiers de débardage sont planifiés pour ménager ce qui reste debout.",
+          lien: { href: "/operation-forestieres", texte: "La récolte, étape par étape" },
+        },
+        {
+          titre: "Une érablière à bouleau jaune ?",
+          texte:
+            "Le jardinage prélève des arbres de tous les âges, un peu partout, sans ouvrir le couvert. Le peuplement reste en place et les meilleurs érables et bouleaux jaunes prennent de la valeur. Pour une érablière en production, on fait aussi le bilan de santé et le décompte des entailles.",
+          lien: { href: "/erabliere", texte: "Érablière et acériculture" },
+        },
+        {
+          titre: "Une coupe à reboiser ?",
+          texte:
+            "On reboise avec des plants adaptés au terrain, puis on dégage les jeunes plants de la végétation concurrente les premières années. Prescrits par un ingénieur forestier, ces travaux sont admissibles à l'aide financière.",
+          lien: { href: "/amenagement", texte: "Aménagement forestier" },
+        },
+      ],
+      repere:
+        "La Beauce, ce sont trois MRC : La Nouvelle-Beauce (Sainte-Marie), Beauce-Centre (Saint-Joseph-de-Beauce, Beauceville) et Beauce-Sartigan (Saint-Georges). Pour l'aide aux travaux, les trois relèvent de l'agence de la Chaudière, qui accrédite CFRQ.",
+      faq: [
+        {
+          q: "Comment savoir si ma plantation d'épinettes est prête pour une éclaircie ?",
+          r: "Quelques signes : les cimes se touchent, les branches du bas sont mortes et la croissance ralentit. En Beauce, c'est souvent le cas des plantations de 25 à 35 ans. Un ingénieur forestier confirme sur le terrain et prépare la prescription, qui donne accès à l'aide financière.",
+        },
+        {
+          q: "Une éclaircie commerciale, ça rapporte ou ça coûte ?",
+          r: "Le bois retiré a une valeur, et l'agence de la Chaudière aide à payer les travaux quand ils sont prescrits par un ingénieur forestier accrédité. Le résultat net dépend du volume, des prix et des coûts de récolte. Notre calculateur de valeur du bois donne un ordre de grandeur, et la visite-conseil précise les chiffres pour votre boisé.",
+        },
+        {
+          q: "Travaillez-vous à Saint-Georges et à Sainte-Marie ?",
+          r: "Oui. Notre équipe travaille dans les trois MRC de la Beauce, de Saint-Lambert-de-Lauzon et Sainte-Marie jusqu'à Saint-Georges et Saint-Côme-Linière. Cédric Maheu, ingénieur forestier de notre équipe, est Beauceron d'origine.",
+        },
+      ],
+    },
   },
   {
     slug: "thetford-mines",
