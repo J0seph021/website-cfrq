@@ -34,7 +34,7 @@ Ouvre Claude Code sur ton PC dans le dossier `Website-CFRQ` (la mémoire du bila
 |---|---|---|---|---|---|
 | Simon | 2000 Benard François | 3291 Drouin Hugo | 3896 Dusablon Yves | 2944 Dufour Emmanuel | 3374 Bourque Melissa et Germain Martin |
 | Cédric | 3329 Roy Mario | 3550 Roy Alain | 3890 Fruitoca S.E.N.C. | 1023 Bégin Paul-André, Poulin Martine | 3217 Hardy Yves |
-| Camay | 3242 | 1317 | (aucun) | 1667 | 3990 et 1765 |
+| Camay | 3242 Martin Susan | 1317 Nadeau Mathieu | (aucun) | 1667 Sansfaçon Antoine | 3990 Desrochers Guy et 1765 Langis Denis |
 
 ## Les corrections
 
@@ -179,20 +179,80 @@ Ouvre Claude Code sur ton PC dans le dossier `Website-CFRQ` (la mémoire du bila
 - La question est posée à Simon (brouillon de Joseph) : si ces travaux ont été faits, c'est le rapport qui
   manque dans PlaniLogix, pas une raison de les montrer.
 
+## Les clients de Camay, vérifiés d'avance (2026-12-02)
+
+Camay n'avait pas répondu. Joseph a demandé de passer ses 5 clients au même crible. Les règles 1 à 9
+les corrigent en grande partie ; trois défauts nouveaux s'y ajoutent (règles 10 à 12).
+
+| Fiche | Ce que dit le courriel | Ce que dit la base | Règle |
+|---|---|---|---|
+| 3242 Susan Martin (travaux) | « Martin Susan, voici votre forêt » | fiche « MARTIN SUSAN » : l'ordre prénom-nom est inversé (Martin est aussi un prénom) | 5 (au CSV des noms à relire) |
+| 3242 | plantation « 4,0 hectares » | 7638 : 1,43 + 2,53 milliers de plants ; la ligne de 1,43 (programme 52, 920,92 $) n'a pas de rapport | 2 et 9 : « 2 530 plants » |
+| 3242 | « 1,3 hectare : le dégagement de vos jeunes plantations » | 7518 = débroussaillement (SIGGA), série 75xx de la préparation de terrain, 1,29 ha, rapport 26071 | 11 |
+| 3242 | préparation « 3,4 hectares » | 7504 déchiquetage, 3,38 ha, rapport 26091 | juste |
+| 3242 | aide « 10 000 $ » | 9 958,32 $ en tout, dont 920,92 $ sans rapport ; avec rapport : 1 935,45 + 832,05 + 6 269,90 = 9 037,40 $ | 1 et 9 : « 9 037 $ » |
+| 3242 | Ann-Renée Rhéaume et Camay | Ann-Renée a préparé les prescriptions de 2024 et 2026 | juste |
+| 1317 Mathieu Nadeau (à venir) | « Cette année, notre équipe a préparé la prescription » ; seul un chemin, sous « Éclaircies et coupes partielles (prévu) » | la seule prescription non faite est 1231480250061 (T10CC, chemin, 0,17 ha), de 2025 ; ses trois autres de 2025 sont facturées | 7 : courriel relation, au CSV de Camay |
+| 1667 Antoine Sansfaçon (statut) | titre sans nom ; « votre plan doit être renouvelé » | fiche « SANSFACON, ANTOINE » ; échu depuis le 2023-01-16 ; aucune prescription, aucun PAF, aucune propriété dans PlaniLogix | 5 et 6 |
+| 3990 Guy Desrochers (relation) | aucun nom ; signé par Camay ; « Comme producteur forestier reconnu, vous pouvez... » | aucun dossier : ni numéro de producteur, ni statut, ni prescription, ni propriété ; Chaudière vient de l'adresse postale (Lotbinière) | 5, 8 et 10 ; demander à Camay si c'est bien un client |
+| 1765 Denis Langis (relation) | terre de Sainte-Croix, Camay, pas de technicien | propriété 01 à Sainte-Croix ; statut valide jusqu'en 2032 ; la seule prescription (2022) a été préparée par Yan Tremblay, qui n'est plus chez CFRQ | juste |
+
+### 10. « Comme producteur forestier reconnu » : seulement s'il l'est
+
+- **Défaut** : le bloc « Le saviez-vous ? Comme producteur forestier reconnu, vous pouvez vous faire
+  rembourser une partie de vos taxes foncières » part à des clients qui n'ont aucun statut. 3990 (Camay),
+  et aussi 3374 (Simon) et 3217 (Cédric) : les trois n'ont ni numéro de producteur ni date de statut.
+  Ni Simon ni Cédric ne l'ont relevé.
+- **Règle** : statut valide (`producteur.date_statut` à venir) : le texte actuel. Sinon : « En devenant
+  producteur forestier reconnu, vous pourriez vous faire rembourser une partie de vos taxes foncières
+  grâce à vos travaux d'aménagement. Notre calculateur vous en donne une idée. » Compter les clients
+  touchés.
+- **Attendu** : 3990, 3374 et 3217 reçoivent la seconde version ; 1765 garde la première.
+
+### 11. La catégorie d'un traitement suit le code SIGGA
+
+- **Défaut** : 7518 (débroussaillement, série 75xx de la préparation de terrain) est présenté comme « le
+  dégagement de vos jeunes plantations : on a coupé les arbustes et les feuillus qui leur faisaient de
+  l'ombre ». Ce n'est pas le même travail.
+- **Règle** : classer par la série du code et sa description dans `sigga.travaux` (75xx : préparation de
+  terrain ; 76xx : plantation ; dégagement : 7751 à 7753, 7761 à 7763, etc.), jamais par un mot de la
+  description. Sortir pour Joseph le tableau code → catégorie de tous les codes de 2026, avec la
+  description SIGGA, pour relecture.
+- **Attendu 3242** : déchiquetage 3,4 ha et débroussaillement 1,3 ha, tous deux sous la préparation du
+  terrain.
+
+### 12. Programme 52 : vérifier ce qu'il est avant de dire « mise en valeur »
+
+- **Constat** : 9 lignes de 2026 sont au programme « 52 » (agences 041, 091, 121, 122, 171 l'ont pour le
+  7638 dans `sigga.taux`). Le courriel attribue toute l'aide au « programme d'aide à la mise en valeur
+  des forêts privées ». La ligne de 3242 au programme 52 n'a pas de rapport (règle 9), mais d'autres en
+  ont peut-être un.
+- **À faire** : trouver le nom du programme 52 (référentiel SIGGA `sigga.programme`) et, s'il n'est pas la
+  mise en valeur, nommer le bon programme dans la phrase. Ne pas deviner.
+
+### À trancher par Joseph (pas une règle)
+
+- Le courriel ne nomme que le représentant quand la fiche a deux propriétaires : « Mathieu Nadeau »
+  (fiche « NADEAU MATHIEU, BOZZO STEPHANIE »), « Hugo Drouin » (fiche « DROUIN HUGO ET RODRIGUE FRANCE »),
+  « Emmanuel Dufour » (fiche « DUFOUR EMMANUEL ET LEVESQUE VALERIE »). Personne ne l'a relevé ; nommer les deux est possible avec la
+  règle 5.
+
 ## Après les corrections
 
 1. Relancer `verification.py` sur les **mêmes 15 clients** (graine 20261201) et vérifier chaque
-   « Attendu » ci-dessus ; montrer à Joseph l'avant et l'après de ces 10 courriels.
+   « Attendu » ci-dessus ; montrer à Joseph l'avant et l'après des 15 courriels.
 2. Donner à Joseph le nombre de clients touchés par chaque règle (sur les 939), le CSV des clients en
-   retard par ingénieur (règle 7) et le CSV des noms à relire (règle 5).
-3. Traiter la réponse de Camay quand elle arrive, avec les mêmes règles.
+   retard par ingénieur (règle 7), le CSV des noms à relire (règle 5) et le tableau des codes (règle 11).
+3. Quand la réponse de Camay arrive : la comparer au tableau de ses clients ci-dessus et ne traiter que
+   ce qui n'y est pas.
 4. Créer les deux brouillons de réponse (section plus bas).
 5. Mettre à jour la mémoire `project-bilan-fin-annee-2026.md`.
 6. Ne rien envoyer. Joseph décide du renvoi aux ingénieurs et de l'envoi aux clients.
 
 ## Déjà fait par la session infonuagique (2026-12-02)
 
-- Vérification en base de chaque point (chiffres ci-dessus).
+- Vérification en base de chaque point (chiffres ci-dessus), y compris les 5 clients de Camay avant sa
+  réponse.
 - Les deux réponses ci-dessous sont rédigées, mais pas en brouillon : le connecteur Outlook du nuage est
   en lecture seule.
 
