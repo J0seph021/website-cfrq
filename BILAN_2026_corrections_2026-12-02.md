@@ -22,8 +22,8 @@ Ouvre Claude Code sur ton PC dans le dossier `Website-CFRQ` (la mémoire du bila
   presque plein : ne pas la reprendre).
 - Les réponses : Simon Proulx, 2026-12-01 15 h 42 (« RE: Bilan de fin d'année : 5 courriels à vérifier
   pour la Rive-Nord ») ; Cédric Maheu, 2026-12-02 7 h 08 (« ... pour les Appalaches et les Bois-Francs »).
-  Camay Boisvert (Chaudière) n'avait pas répondu le 2026-12-02 au matin : regarder sa réponse et la
-  traiter de la même façon.
+  Camay Boisvert (Chaudière), 2026-12-02 9 h 27 : comparée à la base dans la section « Réponse de
+  Camay ».
 - **Rien ne part aux clients.** Rien ne part aux ingénieurs sans Joseph. On n'écrit pas dans la base
   PlaniLogix : ce sont les ingénieurs qui remplissent leurs fiches (voir « Technicien »).
 - Aucun tiret long dans les textes du courriel ; accents partout.
@@ -189,13 +189,13 @@ les corrigent en grande partie ; trois défauts nouveaux s'y ajoutent (règles 1
 | 3242 Susan Martin (travaux) | « Martin Susan, voici votre forêt » | fiche « MARTIN SUSAN » : l'ordre prénom-nom est inversé (Martin est aussi un prénom) | 5 (au CSV des noms à relire) |
 | 3242 | plantation « 4,0 hectares » | 7638 : 1,43 + 2,53 milliers de plants ; la ligne de 1,43 (programme 52, 920,92 $) n'a pas de rapport | 2 et 9 : « 2 530 plants » |
 | 3242 | « 1,3 hectare : le dégagement de vos jeunes plantations » | 7518 = débroussaillement (SIGGA), série 75xx de la préparation de terrain, 1,29 ha, rapport 26071 | 11 |
-| 3242 | préparation « 3,4 hectares » | 7504 déchiquetage, 3,38 ha, rapport 26091 | juste |
-| 3242 | aide « 10 000 $ » | 9 958,32 $ en tout, dont 920,92 $ sans rapport ; avec rapport : 1 935,45 + 832,05 + 6 269,90 = 9 037,40 $ | 1 et 9 : « 9 037 $ » |
+| 3242 | préparation « 3,4 hectares » | 7504 déchiquetage : le suivi dit 3,38 ha, mais le rapport 26091 porte DEUX lignes de 1,69 ha (programme 01 sans qualité ni chèque, programme 52 complète) ; Camay : 1,69 ha | doublon probable (voir « Réponse de Camay ») |
+| 3242 | aide « 10 000 $ » | 9 958,32 $ en tout, dont 920,92 $ sans rapport et 3 134,95 $ du doublon probable ; sans eux : 1 935,45 + 832,05 + 3 134,95 = 5 902,45 $ | 1 et 9 : « 5 902 $ » une fois le doublon corrigé |
 | 3242 | Ann-Renée Rhéaume et Camay | Ann-Renée a préparé les prescriptions de 2024 et 2026 | juste |
 | 1317 Mathieu Nadeau (à venir) | « Cette année, notre équipe a préparé la prescription » ; seul un chemin, sous « Éclaircies et coupes partielles (prévu) » | la seule prescription non faite est 1231480250061 (T10CC, chemin, 0,17 ha), de 2025 ; ses trois autres de 2025 sont facturées | 7 : courriel relation, au CSV de Camay |
 | 1667 Antoine Sansfaçon (statut) | titre sans nom ; « votre plan doit être renouvelé » | fiche « SANSFACON, ANTOINE » ; échu depuis le 2023-01-16 ; aucune prescription, aucun PAF, aucune propriété dans PlaniLogix | 5 et 6 |
 | 3990 Guy Desrochers (relation) | aucun nom ; signé par Camay ; « Comme producteur forestier reconnu, vous pouvez... » | aucun dossier : ni numéro de producteur, ni statut, ni prescription, ni propriété ; Chaudière vient de l'adresse postale (Lotbinière) | 5, 8 et 10 ; demander à Camay si c'est bien un client |
-| 1765 Denis Langis (relation) | terre de Sainte-Croix, Camay, pas de technicien | propriété 01 à Sainte-Croix ; statut valide jusqu'en 2032 ; la seule prescription (2022) a été préparée par Yan Tremblay, qui n'est plus chez CFRQ | juste |
+| 1765 Denis Langis (relation) | terre de Sainte-Croix, Camay, pas de technicien | propriété 01 à Sainte-Croix ; statut valide jusqu'en 2032 ; la seule prescription (2022) a été préparée par Yan Tremblay, qui n'est plus chez CFRQ | juste ; Camay a commenté un autre client (voir plus bas) |
 
 ### 10. « Comme producteur forestier reconnu » : seulement s'il l'est
 
@@ -230,12 +230,79 @@ les corrigent en grande partie ; trois défauts nouveaux s'y ajoutent (règles 1
 - **À faire** : trouver le nom du programme 52 (référentiel SIGGA `sigga.programme`) et, s'il n'est pas la
   mise en valeur, nommer le bon programme dans la phrase. Ne pas deviner.
 
-### À trancher par Joseph (pas une règle)
+## Réponse de Camay (2026-12-02, 9 h 27), comparée à la base
+
+Objet « RE: Bilan de fin d'année : 5 courriels à vérifier pour la Chaudière ». Vérifié le 2026-12-02.
+
+| Courriel | Camay dit | La base dit | Suite |
+|---|---|---|---|
+| 1 Susan Martin | la carte montre des travaux de l'an prochain (plantation de 7,8 ha) : seulement les rapports, pas les prescriptions | la prescription 1231480260029 (7504, 7638, 7,6 ha) a sa plantation à venir | règle 13 |
+| 1 | « Plantation : 2,53 ha » | **non** : le rapport 26071 dit 2 530 plants livrés (`rapport_execution_reboisement.qte_livree`), densité 2 100 plants à l'hectare ; 2,53 est en milliers de plants (unité SIGGA du 7638), sur environ 1,2 ha (rapport : 1,29 ha) | règle 2 maintenue : « 2 530 plants » ; Camay se trompe d'unité |
+| 1 | préparation (déchiquetage et débroussaillement) = 2,98 ha | 1,69 + 1,29 = 2,98 : juste si le déchiquetage est de 1,69 ha | confirme la règle 11 |
+| 1 | aide « environ 5 000 $ » : 765 × 2,53 + 1 160 × 1,69 + 645 × 1,29 = 4 727,90 $ | 765 $ et 645 $ sont les taux de SIGGA 2026 (agence 121). Pour le 7504, SIGGA dit **1 855 $/ha** (1 628 exécution + 227 technique), pas 1 160 $ : 1 855 × 1,69 = 3 134,95 $, total 5 902,45 $ | demander à Camay d'où vient 1 160 $ ; ne pas reprendre son chiffre |
+| 2 Mathieu Nadeau | écrire Mathieu Nadeau ET Stéphanie Bozzo | fiche « NADEAU MATHIEU, BOZZO STEPHANIE » | règle 14 |
+| 2 | « Ce n'est pas moi l'ingénieure responsable, mais Cédric » | Saint-Gilles (Lotbinière, agence 121) est à la Chaudière, donc Camay selon la règle des territoires de Joseph (2026-12-01) ; Cédric a signé les trois prescriptions de 2025 | **divergence : Joseph tranche** (point 15) |
+| 2 | « ce ne sont pas des éclaircies, mais de la construction de chemin pour les taxes » | T10CC, chemin au crédit de taxes | confirme la règle 7 (catégorie des chemins) |
+| 3 Sansfaçon | sans nom, difficile de dire si le statut est échu | SIGGA (agence 121) : reconnu le 2018-01-16, échu le **2023-01-16** : le courriel dit vrai | règle 5 |
+| 4 Desrochers | aucun bilan des travaux, aucun nom, de simples vœux | aucun dossier : ni numéro, ni statut, ni prescription, ni propriété | règles 5, 8, 10 ; lui demander si c'est un client |
+| 5 « Langis Thibault » | deux PAF à Armagh (propriétés 01 et 03), éclaircie de 1,22 ha sur la 02, technicienne Gabrielle, Cédric s'occupera des prescriptions | **Camay a commenté un autre client** : le courriel 5 est pour Denis Langis (fiche 1765, terre de Sainte-Croix) ; « THIBAULT LANGIS » est la fiche 120 (Armagh, propriétés 01, 02, 03, statut jusqu'en 2036) | lui demander de revoir Denis Langis ; ses remarques sur la fiche 120 restent utiles |
+
+### 13. La carte des travaux de l'année : seulement ce qui a un rapport
+
+- **Défaut** (Camay, 3242) : la carte du courriel « travaux en 2026 » montre aussi les secteurs prescrits et
+  pas encore faits (plantation de la prescription 1231480260029).
+- **Règle** : la carte de ce type ne dessine que les secteurs des travaux qui ont un rapport d'exécution
+  dans l'année. Les secteurs prévus vont au courriel « à venir », jamais à celui de l'année.
+
+### 14. Nommer tous les propriétaires (recommandé ; Camay le demande)
 
 - Le courriel ne nomme que le représentant quand la fiche a deux propriétaires : « Mathieu Nadeau »
   (fiche « NADEAU MATHIEU, BOZZO STEPHANIE »), « Hugo Drouin » (fiche « DROUIN HUGO ET RODRIGUE FRANCE »),
-  « Emmanuel Dufour » (fiche « DUFOUR EMMANUEL ET LEVESQUE VALERIE »). Personne ne l'a relevé ; nommer les deux est possible avec la
-  règle 5.
+  « Emmanuel Dufour » (fiche « DUFOUR EMMANUEL ET LEVESQUE VALERIE »). Camay : « Il serait important
+  d'écrire Mathieu Nadeau et Stéphanie Bozzo sur la carte. »
+- **Règle**, si Joseph l'accepte : tous les propriétaires de la fiche, tirés comme à la règle 5, au CSV des
+  noms à relire.
+
+### 15. L'ingénieur du territoire ou celui du dossier : à trancher par Joseph
+
+- Règle de Joseph du 2026-12-01 : l'ingénieur du territoire, pas le dernier signataire. Camay la
+  contredit pour Mathieu Nadeau (Cédric, qui a signé ses prescriptions de 2025), mais la soutient pour la
+  fiche 120 (« c'est Cédric qui s'occupera de la plupart des prescriptions comme il est dans
+  Appalaches »).
+- Option possible : garder le territoire, sauf si une prescription encore ouverte du client a été signée
+  par un autre ingénieur actuel de CFRQ. **Ne rien changer sans la décision de Joseph.**
+
+### Hors du bilan : un doublon probable dans PlaniLogix, déjà facturé à l'agence
+
+- Rapport 26091 (Susan Martin, prescription 1231480260029) : deux lignes 7504 de 1,69 ha, l'une au
+  programme 01 sans qualité ni chèque, l'autre au programme 52 complète. Le suivi en fait 3,38 ha et
+  6 269,90 $, et le rapport est sur la facture **2026802109** (agence 121), pas encore payée.
+- Camay dit 1,69 ha. Si la facture envoyée à l'agence porte les deux lignes, elle réclame 1,69 ha de
+  trop (3 134,95 $). **À vérifier dans le fichier envoyé** (lots .dbf de la facture) avant le paiement, et
+  à corriger dans PlaniLogix si c'est un doublon. Ne rien écrire en base sans Joseph.
+
+### Réponse à Camay, à créer en brouillon après la décision du point 15
+
+> Salut Camay,
+>
+> Merci pour la vérification, c'est très utile. Voici ce qu'on corrige et deux ou trois questions :
+>
+> 1. **Susan Martin** : la carte ne montrera que les travaux qui ont un rapport. Pour la plantation, le
+>    rapport 26071 indique 2 530 plants livrés à 2 100 plants à l'hectare : le 2,53 est en milliers de
+>    plants, pas en hectares, donc on écrira « 2 530 plants ». Pour le déchiquetage, le rapport 26091 a
+>    deux lignes de 1,69 ha (une au programme 01, sans qualité, et une au programme 52), d'où 3,38 ha au
+>    suivi et sur la facture 2026802109 : est-ce un doublon ? Et ton taux de 1 160 $/ha, d'où vient-il ?
+>    SIGGA donne 1 855 $/ha pour le 7504 en 2026 à l'agence 121.
+> 2. **Mathieu Nadeau** : on nommera Mathieu Nadeau et Stéphanie Bozzo, et le chemin sera présenté comme
+>    un chemin. [Ingénieur : selon la décision de Joseph.]
+> 3. **Antoine Sansfaçon** : le nom sera ajouté. SIGGA confirme que son statut est échu depuis le
+>    16 janvier 2023.
+> 4. **Guy Desrochers** : le nom sera ajouté. On n'a aucun dossier pour lui dans PlaniLogix (ni numéro de
+>    producteur, ni prescription) : est-ce bien un client ?
+> 5. **Courriel 5** : il était pour Denis Langis (terre de Sainte-Croix), pas pour Langis Thibault
+>    (Armagh). Peux-tu revoir celui de Denis Langis ? Je garde tes remarques sur Langis Thibault.
+>
+> Merci
 
 ## Après les corrections
 
@@ -243,9 +310,8 @@ les corrigent en grande partie ; trois défauts nouveaux s'y ajoutent (règles 1
    « Attendu » ci-dessus ; montrer à Joseph l'avant et l'après des 15 courriels.
 2. Donner à Joseph le nombre de clients touchés par chaque règle (sur les 939), le CSV des clients en
    retard par ingénieur (règle 7), le CSV des noms à relire (règle 5) et le tableau des codes (règle 11).
-3. Quand la réponse de Camay arrive : la comparer au tableau de ses clients ci-dessus et ne traiter que
-   ce qui n'y est pas.
-4. Créer les deux brouillons de réponse (section plus bas).
+3. Demander à Joseph sa décision sur les points 14 et 15, puis appliquer.
+4. Créer les trois brouillons de réponse (Simon et Cédric plus bas, Camay plus haut).
 5. Mettre à jour la mémoire `project-bilan-fin-annee-2026.md`.
 6. Ne rien envoyer. Joseph décide du renvoi aux ingénieurs et de l'envoi aux clients.
 
