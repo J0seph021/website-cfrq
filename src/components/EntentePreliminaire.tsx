@@ -8,6 +8,7 @@
 // s'imprime.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "../data/site";
+import Logo from "./Logo";
 
 const FONCTION_PROD =
   import.meta.env.PUBLIC_ENTENTE_URL ||
@@ -402,13 +403,14 @@ function ASigner({ e, jeton, apresSignature }: {
 }
 
 // --- Signée ---------------------------------------------------------------------------
+// La copie signée reprend la mise en page du formulaire papier de l'agence (JM,
+// 2026-12-07 : « il faudrait qu'elle ressemble pas mal à la copie qu'on a
+// déjà ») : deux pages, mêmes rubriques dans le même ordre, lignes à remplir,
+// cases cochées, ► devant les frais, bande jaune de la section de l'agence,
+// signatures au bas. Le texte vient toujours de l'entente en base.
 function Signee({ e, copieEnvoyee }: { e: Entente; copieEnvoyee: boolean }) {
   const bandeau = useRef<HTMLDivElement>(null);
   useEffect(() => { bandeau.current?.focus({ preventScroll: true }); }, []);
-  const c = e.contenu;
-  const p = e.prerempli || {};
-  const r: Reponses = e.reponses ?? { nom: p.nom ?? "", adresse: p.adresse ?? "", telephone: p.telephone ?? "", demandes: [], details: "" };
-  const coche = new Set(r.demandes ?? []);
   return (
     <Enveloppe>
       {e.essai && <BandeauEssai />}
@@ -420,62 +422,209 @@ function Signee({ e, copieEnvoyee }: { e: Entente; copieEnvoyee: boolean }) {
           Imprimer ou enregistrer en PDF
         </button>
       </div>
-      <p className="text-[12.5px] font-semibold uppercase tracking-[0.2em] text-cfrq-leaf">Conseillers Forestiers de la Région de Québec inc.</p>
-      <h1 className="mt-2 font-display text-[clamp(30px,5vw,42px)] font-medium leading-[1.06] text-cfrq-deep">{c.titre}</h1>
-
-      <div className="mt-6 grid grid-cols-1 gap-5">
-        <div className={carte}>
-          <Titre n={1}>Client</Titre>
-          <dl className="mt-3 grid gap-x-6 gap-y-2 text-[16px] sm:grid-cols-[150px_1fr]">
-            <dt className="text-cfrq-ink/70">Nom</dt><dd className="font-medium">{r.nom}</dd>
-            <dt className="text-cfrq-ink/70">Adresse</dt><dd className="whitespace-pre-line">{r.adresse}</dd>
-            {r.telephone && <><dt className="text-cfrq-ink/70">Téléphone</dt><dd>{r.telephone}</dd></>}
-            <dt className="text-cfrq-ink/70">Courriel</dt><dd className="break-all">{e.courriel}</dd>
-          </dl>
-          <Propriete p={p} c={c} />
-        </div>
-        <div className={carte}>
-          <Titre n={2}>Demande(s) du client</Titre>
-          <ul className="mt-3 grid gap-1.5">
-            {c.demandes.map((d) => (
-              <li key={d.cle} className={`flex items-start gap-2.5 text-[16px] ${coche.has(d.cle) ? "text-cfrq-ink" : "text-cfrq-ink/70"}`}>
-                <span aria-hidden className="mt-[1px] inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-black/30 text-[14px] font-bold text-cfrq-leaf">{coche.has(d.cle) ? "✓" : ""}</span>
-                <span><span className="sr-only">{coche.has(d.cle) ? "Demandé : " : "Non demandé : "}</span>{d.texte}</span>
-              </li>
-            ))}
-          </ul>
-          {r.details && (<><p className="mt-4 text-[14px] font-semibold text-cfrq-deep">Détails additionnels</p><p className="mt-1 whitespace-pre-line text-[16px]">{r.details}</p></>)}
-        </div>
-        <Conditions c={c} remarques={p.remarques} />
-        <div className={carte}>
-          <Titre n={c.section_agence ? 5 : 4}>Signatures</Titre>
-          <div className="mt-4 grid gap-6 sm:grid-cols-2">
-            <div>
-              <p className="text-[14px] font-semibold text-cfrq-deep">CFRQ</p>
-              <p className="mt-2 text-[16px]">{p.cfrq_signataire || "Conseillers Forestiers de la Région de Québec inc."}</p>
-              {p.date && <p className="text-[14px] text-cfrq-ink/70">Date : {dateFr(p.date)}</p>}
-            </div>
-            <div>
-              <p className="text-[14px] font-semibold text-cfrq-deep">Client</p>
-              {e.signature_image && <img src={e.signature_image} alt={`Signature de ${e.signataire_nom}`} className="mt-1 h-[90px] w-auto max-w-full border-b border-black/30 object-contain object-left" />}
-              <p className="mt-1 text-[16px]">{e.signataire_nom}{e.signataire_titre ? `, ${e.signataire_titre}` : ""}</p>
-              <p className="text-[14px] text-cfrq-ink/70">Date : {dateFr(e.signee_le)} à {heureFr(e.signee_le)}</p>
-            </div>
-          </div>
-          <p className="mt-6 text-[12.5px] leading-[1.5] text-cfrq-ink/70">
-            Signée électroniquement sur cfrq.ca. Empreinte de vérification (SHA-256) : <span className="break-all font-mono">{e.empreinte}</span>
-          </p>
-        </div>
-      </div>
-      <div className="pas-imprimer"><Contact /></div>
+      <CopiePapier e={e} />
+      <div className="pas-imprimer mt-6"><Contact /></div>
     </Enveloppe>
+  );
+}
+
+const papier =
+  "feuille-papier mx-auto w-full max-w-[816px] bg-white px-5 py-7 text-[13.5px] leading-[1.4] text-black shadow-[0_2px_14px_rgba(0,0,0,.13)] sm:px-[60px] sm:py-[52px] sm:text-[14.5px]";
+const policePapier = { fontFamily: 'Calibri, Carlito, "Segoe UI", Arial, sans-serif' };
+
+// Une ligne à remplir du formulaire papier, avec ce qui y est écrit.
+function Souligne({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
+  return <span className={`block min-h-[1.45em] min-w-0 border-b border-black px-1 ${className}`}>{children}</span>;
+}
+
+function Puce({ children, marque = true }: { children: React.ReactNode; marque?: boolean }) {
+  return (
+    <div className="mt-2.5 flex gap-3 print:mt-1.5 sm:gap-6">
+      <span aria-hidden className="w-4 shrink-0 text-[13px] leading-[1.6]">{marque ? "►" : ""}</span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+function CopiePapier({ e }: { e: Entente }) {
+  const c = e.contenu;
+  const p = e.prerempli || {};
+  const r: Reponses = e.reponses ?? { nom: p.nom ?? "", adresse: p.adresse ?? "", telephone: p.telephone ?? "", demandes: [], details: "" };
+  const coche = new Set(r.demandes ?? []);
+  const sa = c.section_agence;
+  // L'adresse sur les trois lignes du formulaire ; téléphone et courriel à la suite.
+  const contact = [r.telephone && `Tél. : ${r.telephone}`, e.courriel && `Courriel : ${e.courriel}`].filter(Boolean).join(" · ");
+  const lignesAdresse = [...(r.adresse || "").split("\n").map((x) => x.trim()).filter(Boolean), contact].filter(Boolean);
+  while (lignesAdresse.length < 3) lignesAdresse.push("");
+  const agence = c.agence?.nom ? `${c.agence.nom}${c.agence.sigle ? ` (${c.agence.sigle})` : ""}` : "";
+
+  return (
+    <div style={policePapier}>
+      {/* Page 1 */}
+      <div className={papier}>
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-center text-[15px] font-bold sm:pl-[130px] sm:text-[16px]">{c.titre}</h1>
+            <p className="mt-2 flex items-end gap-2"><span className="shrink-0">Date :</span><Souligne className="w-[190px] max-w-full">{dateFr(p.date)}</Souligne></p>
+          </div>
+          <Logo className="mt-1 h-[34px] w-auto shrink-0 sm:h-[46px]" />
+        </div>
+
+        {c.objet && <p className="mt-5 print:mt-3">{c.objet}</p>}
+        <div className="mt-1 grid grid-cols-[82px_1fr] items-end gap-x-2 gap-y-1.5 sm:grid-cols-[100px_1fr]">
+          <span className="font-bold">NOM :</span><Souligne>{r.nom}</Souligne>
+          <span className="font-bold">ADRESSE :</span><Souligne>{lignesAdresse[0]}</Souligne>
+          {lignesAdresse.slice(1).map((l, i) => <div key={i} className="contents"><span /><Souligne className="break-all">{l}</Souligne></div>)}
+        </div>
+
+        <p className="mt-6 font-bold print:mt-3">Demande(s) du client :</p>
+        <ul className="mt-1 grid gap-1.5 print:gap-0.5 pl-6 sm:pl-[64px]">
+          {c.demandes.map((d) => (
+            <li key={d.cle} className="flex items-start gap-3 sm:gap-5">
+              <span aria-hidden className="mt-[2px] inline-flex h-[15px] w-[15px] shrink-0 items-center justify-center border-[1.5px] border-black text-[12px] font-bold leading-none">{coche.has(d.cle) ? "X" : ""}</span>
+              <span><span className="sr-only">{coche.has(d.cle) ? "Demandé : " : "Non demandé : "}</span>{d.texte}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 font-bold">Détails additionnels :</p>
+        <div className="mt-1 min-h-[46px] print:min-h-[34px] whitespace-pre-line border border-black px-2 py-1 sm:ml-[30px]">{r.details}</div>
+
+        {(c.mandat ?? []).map((t, i) => <p key={i} className="mt-4 text-justify print:mt-2">{t}</p>)}
+        {c.frais_intro && <p className="mt-4 print:mt-2">{c.frais_intro}</p>}
+        {(c.frais ?? []).map((f, i) => (
+          <Puce key={i}>
+            {f.texte ? <p className="text-justify">{f.texte}</p> : (
+              <>
+                <div className="flex flex-wrap gap-x-4">
+                  <span className="sm:w-[230px] sm:shrink-0">{f.titre}{f.montant && !f.puces ? " :" : f.lignes ? " :" : ""}</span>
+                  {f.montant && <span>{f.montant}</span>}
+                </div>
+                {f.puces && (
+                  <ul className="mt-0.5 list-disc pl-5 sm:ml-[230px] sm:pl-5">{f.puces.map((x, j) => <li key={j}>{x}</li>)}</ul>
+                )}
+                {f.lignes && <LignesPapier lignes={f.lignes} />}
+              </>
+            )}
+          </Puce>
+        ))}
+        {c.aide && <p className="mt-5 text-justify print:mt-2">{c.aide}</p>}
+      </div>
+
+      {/* Page 2 */}
+      <div className={papier + " saut-page mt-6"}>
+        {sa && (
+          <div className="relative pl-7 sm:pl-[34px]">
+            <span aria-hidden className="bande-agence absolute inset-y-0 left-0 w-[18px] bg-[#fff36b] sm:w-[24px]" />
+            {(sa.tableaux ?? []).map((t, i) => <TableauPapier key={i} t={t} marque={i === 0} />)}
+            {sa.execution && (
+              <div className="mt-5 print:mt-3">
+                {sa.execution.intro && <p className="relative"><span aria-hidden className="absolute -left-6 text-[13px] sm:-left-[30px]">►</span>{sa.execution.intro}</p>}
+                {sa.execution.lignes && (
+                  <div className="mt-1 grid grid-cols-[auto_1fr] gap-x-6 pl-4 sm:grid-cols-[210px_1fr] sm:pl-[32px]">
+                    {sa.execution.lignes.map((l, i) => <div key={i} className="contents"><span>{l.libelle} :</span><span>{l.montant}</span></div>)}
+                  </div>
+                )}
+                {(sa.execution.paragraphes ?? []).map((x, i) => (
+                  <p key={i} className="mt-3 pl-4 sm:pl-[32px]">{x.gras && <strong>{x.gras} </strong>}{x.texte}</p>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {agence && (
+          <p className="mt-5 print:mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+            <span className="font-bold">Agence :</span>
+            <span className="bande-agence bg-[#fff36b] px-3">{agence}</span>
+          </p>
+        )}
+        <p className="mt-2 font-bold">Remarques</p>
+        <div className="min-h-[90px] print:min-h-[64px] whitespace-pre-line border border-black px-2 py-1">{p.remarques}</div>
+
+        <div className="mt-5 print:mt-3 grid grid-cols-[130px_1fr] items-end gap-x-3 gap-y-2 sm:grid-cols-[150px_1fr]">
+          <span className="font-bold">N. DE LOT :</span><Souligne>{p.lots}</Souligne>
+          <span className="font-bold">N. DE PROPRIÉTÉ :</span><Souligne>{p.propriete}</Souligne>
+        </div>
+
+        <div className="mt-8 print:mt-5 grid grid-cols-[62px_1fr] items-end gap-x-3 gap-y-3 sm:grid-cols-[70px_1fr_44px_150px]">
+          <span className="font-bold">CFRQ :</span>
+          <Souligne>{p.cfrq_signataire}</Souligne>
+          <span className="sm:text-right">date :</span>
+          <Souligne>{dateFr(p.date)}</Souligne>
+
+          <span className="font-bold">Client :</span>
+          <Souligne className="!px-0">
+            {e.signature_image
+              ? <img src={e.signature_image} alt={`Signature de ${e.signataire_nom}`} className="h-[62px] w-auto max-w-full object-contain object-left" />
+              : null}
+          </Souligne>
+          <span className="order-1 sm:order-none sm:text-right">date :</span>
+          <Souligne className="order-1 sm:order-none">{dateFr(e.signee_le)}</Souligne>
+          <span />
+          <span className="-mt-2 text-[12px] sm:col-span-3">{e.signataire_nom}{e.signataire_titre ? `, ${e.signataire_titre}` : ""}</span>
+        </div>
+
+        <p className="mt-8 print:mt-4 border-t border-black/30 pt-2 text-[11px] leading-[1.45] text-black/75">
+          Signée électroniquement sur cfrq.ca par {e.signataire_nom}{e.signataire_titre ? `, ${e.signataire_titre}` : ""}, le {dateFr(e.signee_le)} à {heureFr(e.signee_le)}.
+          {c.mention_signature ? ` ${c.mention_signature}` : ""} Empreinte de vérification (SHA-256) : <span className="break-all font-mono">{e.empreinte}</span>
+          {c.version ? <> · Formulaire du {dateFr(c.version)}</> : null}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function LignesPapier({ lignes }: { lignes: Ligne[] }) {
+  return (
+    <div className="mt-0.5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 pl-4 sm:grid-cols-[180px_1fr] sm:pl-[32px]">
+      {lignes.map((l, i) => (
+        <div key={i} className="contents">
+          <span>{l.libelle} :</span>
+          <span>
+            {l.montant}
+            {(l.details ?? []).map((d, j) => <span key={j} className="block">{d}</span>)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TableauPapier({ t, marque }: { t: Tableau; marque: boolean }) {
+  const n = t.colonnes.length;
+  const cellule = "border border-black px-1 py-[1px] sm:px-2";
+  return (
+    <div className="mt-4 first:mt-0 print:mt-2">
+      {t.intro && <p className="relative">{marque && <span aria-hidden className="absolute -left-6 text-[13px] sm:-left-[30px]">►</span>}{t.intro}</p>}
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full border-collapse text-[11px] leading-[1.25] sm:text-[13px] sm:leading-[1.3]">
+          <thead>
+            <tr>
+              <th className={cellule + " text-center"} rowSpan={t.unite ? 2 : 1}>Traitement</th>
+              {t.colonnes.map((col) => <th key={col} className={cellule + " text-center sm:whitespace-nowrap"}>{col}</th>)}
+            </tr>
+            {t.unite && <tr><th colSpan={n} className={cellule + " text-center"}>{t.unite}</th></tr>}
+          </thead>
+          <tbody>
+            {t.lignes.map((l, i) => (
+              <tr key={i}>
+                <td className={cellule}>{l.traitement}</td>
+                {l.valeurs.length === 1
+                  ? <td colSpan={n} className={cellule + " text-center tabular-nums"}>{l.valeurs[0]}</td>
+                  : l.valeurs.map((v, j) => <td key={j} className={cellule + " whitespace-nowrap text-right tabular-nums"}>{v}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
 // --- Morceaux communs -------------------------------------------------------------------
 function BandeauEssai() {
   return (
-    <p className="mb-5 rounded-[10px] bg-[#fff3cd] px-4 py-2.5 text-[14px] font-semibold text-[#6b4e00]">
+    <p className="mb-5 rounded-[10px] bg-[#fff3cd] print:mb-2 print:py-1 px-4 py-2.5 text-[14px] font-semibold text-[#6b4e00]">
       Entente d'essai : elle ne vaut rien et ne sera pas traitée.
     </p>
   );
