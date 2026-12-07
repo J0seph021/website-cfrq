@@ -297,7 +297,14 @@ Deno.serve(async (req) => {
         console.error("invitation :", (e as Error).message);
         return json({ ok: false, etat: "echec_envoi" }, 502);
       }
-      await sql`select planilogix.entente_web_envoyee(${hash})`;
+      // Le courriel est parti : même si la note en base échoue, le dire (une
+      // erreur ici ferait croire à PlaniLogix que rien n'est parti, et un
+      // renvoi tuerait le lien que le client vient de recevoir).
+      try {
+        await sql`select planilogix.entente_web_envoyee(${hash})`;
+      } catch (e) {
+        console.error("envoi noté :", (e as Error).message);
+      }
       return json({ ok: true, etat: "envoyee", courriel: r.courriel, page: lien.split("#")[0] });
     }
 
