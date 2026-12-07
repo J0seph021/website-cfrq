@@ -33,6 +33,12 @@ import EntentePreliminaire from "../components/EntentePreliminaire.tsx";
     header, footer, .pas-imprimer { display: none !important; }
     body { background: #fff !important; }
     .feuille { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; }
-    .page-entente { padding-top: 0 !important; }
+    .page-entente { padding-top: 0 !important; background: #fff !important; }
+    .page-entente > div { padding: 0 !important; }
+    /* La copie signée : une feuille du formulaire par page, comme le papier. */
+    .feuille-papier { box-shadow: none !important; max-width: none !important; padding: 0 !important; margin: 0 !important; zoom: 0.84; line-height: 1.22 !important; }
+    .saut-page { break-before: page; }
+    .bande-agence { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
+  @page { size: letter; margin: 0.5in 0.6in; }
 </style>
