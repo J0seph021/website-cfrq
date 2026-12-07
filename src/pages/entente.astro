@@ -1,0 +1,38 @@
+---
+// L'entente de service préliminaire, à remplir et signer en ligne (JM, 2026-12-07).
+//
+// Le client arrive ici par le lien de son courriel : cfrq.ca/entente/#<jeton>.
+// Le jeton est APRÈS le # : il ne part ni au serveur du site ni dans ses
+// journaux. La page demande l'entente à la fonction `entente-client` du projet
+// PlaniLogix, qui ne rend que celle de ce jeton. Rien de l'entente (client,
+// frais, grille de l'agence) n'est dans ce dépôt public : tout vient de la base.
+//
+// Aucune mesure d'audience (mesure={false}) et noindex : page personnelle.
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import EntentePreliminaire from "../components/EntentePreliminaire.tsx";
+---
+
+<Base
+  title="Votre entente de service | CFRQ"
+  description="Lire, remplir et signer en ligne votre entente de service préliminaire avec CFRQ."
+  canonical="/entente/"
+  robots="noindex, nofollow"
+  mesure={false}
+>
+  <Header />
+  <main id="contenu">
+    <EntentePreliminaire client:only="react" />
+  </main>
+  <Footer />
+</Base>
+
+<style is:global>
+  @media print {
+    header, footer, .pas-imprimer { display: none !important; }
+    body { background: #fff !important; }
+    .feuille { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; }
+    .page-entente { padding-top: 0 !important; }
+  }
+</style>
