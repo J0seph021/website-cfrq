@@ -47,6 +47,7 @@ const horsSitemap = [
   /\/service-aux-entrepreneurs-en-travaux-sylvicoles\//,
   /\/espace-client\/.+/,
   /\/desabonnement\//, // page en noindex, atteinte seulement par les liens de nos courriels
+  /\/entente\//, // l'entente d'un client, en noindex, atteinte seulement par le lien de son courriel
   ...(publierEspaceClient ? [] : [/\/espace-client\/$/]),
 ];
 

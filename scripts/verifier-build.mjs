@@ -265,9 +265,10 @@ if (EST_PRODUCTION && ID_MESURE === '') {
 }
 
 // Pages volontairement SANS mesure d'audience (Base.astro, mesure={false}) : leur adresse
-// porte des renseignements personnels (page de désabonnement : courriel encodé). On y
+// porte des renseignements personnels (page de désabonnement : courriel encodé ; entente :
+// le jeton personnel du client, après le #). On y
 // vérifie l'inverse : aucune balise de mesure.
-const SANS_MESURE = new Set(['/desabonnement/']);
+const SANS_MESURE = new Set(['/desabonnement/', '/entente/']);
 
 if (EST_PRODUCTION && ID_MESURE !== '') {
   for (const [url, html] of pages) {
