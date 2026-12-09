@@ -1,0 +1,97 @@
+---
+// Bandeau d'avis de fermeture du bureau (fêtes, vacances de la construction),
+// au-dessus de l'en-tête des pages publiques. Titre et dates :
+// src/data/fermetures.ts.
+//
+// Le site est statique : construit une fois, il ne sait pas quel jour on est.
+// Le bandeau est donc rendu caché, et un petit script le montre seulement de
+// « afficherDes » à la veille du « retour », selon la date du jour à l'heure
+// du Québec. Il disparaît tout seul le jour du retour, sans nouvelle mise en
+// ligne. Le script s'exécute pendant la lecture de la page, avant le premier
+// affichage : rien ne saute.
+//
+// Une construction faite le jour du retour ou après n'émet plus rien du tout.
+import { fermeture } from "../data/fermetures";
+
+const { titre, afficherDes, premierJourFerme, dernierJourFerme, retour } = fermeture;
+
+// Garde-fou : des dates dans le mauvais ordre afficheraient un avis faux.
+if (!(afficherDes <= premierJourFerme && premierJourFerme <= dernierJourFerme && dernierJourFerme < retour)) {
+  throw new Error("src/data/fermetures.ts : les dates ne sont pas dans l'ordre");
+}
+
+/** « 2026-12-23 » devient « mercredi 23 décembre ». */
+const jour = (iso: string) =>
+  new Intl.DateTimeFormat("fr-CA", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(`${iso}T12:00:00Z`),
+  );
+
+/** Date du jour à l'heure du Québec, en AAAA-MM-JJ. */
+const parts: Record<string, string> = {};
+for (const p of new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Toronto",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).formatToParts(new Date())) {
+  parts[p.type] = p.value;
+}
+const perime = `${parts.year}-${parts.month}-${parts.day}` >= retour;
+---
+
+{
+  !perime && (
+    <>
+      <div id="avis-fermeture" hidden class="bg-cfrq-deep text-cfrq-cream print:hidden" role="note">
+        <p class="mx-auto max-w-[1160px] px-[22px] py-2.5 text-center text-[14px] leading-snug">
+          <strong class="font-semibold text-cfrq-green-light">{titre} :</strong>{" "}
+          <span data-avant>
+            nos bureaux seront fermés du {jour(premierJourFerme)} au {jour(dernierJourFerme)}.
+          </span>
+          <span data-pendant hidden>
+            nos bureaux sont fermés.
+          </span>{" "}
+          De retour le {jour(retour)}.
+        </p>
+      </div>
+      <script is:inline define:vars={{ afficherDes, premierJourFerme, retour }}>
+        (function () {
+          var avis = document.getElementById("avis-fermeture");
+          if (!avis) return;
+
+          // Date du jour à l'heure du Québec ; à défaut, celle de l'appareil.
+          var p = {};
+          try {
+            new Intl.DateTimeFormat("en-US", {
+              timeZone: "America/Toronto",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+            })
+              .formatToParts(new Date())
+              .forEach(function (x) {
+                p[x.type] = x.value;
+              });
+          } catch (e) {
+            /* navigateur sans fuseaux horaires : on prend l'heure de l'appareil */
+          }
+          var d = new Date();
+          var aujourdhui = p.year
+            ? p.year + "-" + p.month + "-" + p.day
+            : d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+
+          // ?avis-fermeture=avant ou =pendant : aperçu, quelle que soit la date.
+          var force = /[?&]avis-fermeture=(avant|pendant)\b/.exec(location.search);
+          if (!force && (aujourdhui < afficherDes || aujourdhui >= retour)) return;
+
+          var pendant = force ? force[1] === "pendant" : aujourdhui >= premierJourFerme;
+          if (pendant) {
+            avis.querySelector("[data-avant]").hidden = true;
+            avis.querySelector("[data-pendant]").hidden = false;
+          }
+          avis.hidden = false;
+        })();
+      </script>
+    </>
+  )
+}
