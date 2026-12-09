@@ -1,5 +1,6 @@
 ---
 import Logo from "./Logo.astro";
+import AvisFermeture from "./AvisFermeture.astro";
 import { withBase } from "../lib/url";
 import { site } from "../data/site";
 
@@ -19,6 +20,9 @@ const current = raw !== "/" ? raw.replace(/\/$/, "") : "/";
 const isActive = (href: string) =>
   href === "/" ? current === "/" : current === href || current.startsWith(`${href}/`);
 ---
+
+{/* Hors de l'en-tête collant : le bandeau défile avec la page, l'en-tête reste. */}
+<AvisFermeture />
 
 <header class="sticky top-0 z-40 border-b border-black/5 bg-white/80 backdrop-blur-md">
   <nav class="mx-auto flex max-w-[1160px] items-center justify-between gap-4 px-[22px] py-3.5" aria-label="Navigation principale">
