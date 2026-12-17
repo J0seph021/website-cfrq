@@ -1,0 +1,29 @@
+---
+// Le sondage de satisfaction des clients (conception avec JM le 2026-12-17).
+//
+// Le client arrive ici par le lien de son courriel : cfrq.ca/sondage/#<jeton>.
+// Le jeton est APRÈS le # : il ne part ni au serveur du site ni dans ses
+// journaux. La page demande le sondage à la fonction `sondage-client` du projet
+// PlaniLogix, qui ne rend que celui de ce jeton. Les questions viennent de la
+// base : aucune n'est écrite dans ce dépôt public.
+//
+// Aucune mesure d'audience (mesure={false}) et noindex : page personnelle.
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SondageClient from "../components/SondageClient.tsx";
+---
+
+<Base
+  title="Votre avis sur nos services | CFRQ"
+  description="Le sondage de satisfaction de CFRQ : six questions, environ deux minutes."
+  canonical="/sondage/"
+  robots="noindex, nofollow"
+  mesure={false}
+>
+  <Header />
+  <main id="contenu">
+    <SondageClient client:only="react" />
+  </main>
+  <Footer />
+</Base>
