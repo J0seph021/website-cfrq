@@ -48,6 +48,7 @@ const horsSitemap = [
   /\/espace-client\/.+/,
   /\/desabonnement\//, // page en noindex, atteinte seulement par les liens de nos courriels
   /\/entente\//, // l'entente d'un client, en noindex, atteinte seulement par le lien de son courriel
+  /\/sondage\//, // le sondage de satisfaction d'un client, en noindex, atteint seulement par le lien de son courriel
   ...(publierEspaceClient ? [] : [/\/espace-client\/$/]),
 ];
 
