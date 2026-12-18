@@ -12,15 +12,27 @@ const DEMANDES_DEMO: DemandeAccesEmploye[] = [
     telephone: "418 555-0142", no_producteur: null, lots: "5 612 384", cree_le: new Date().toISOString(),
     // Deux dossiers pour les mêmes lots (le sien et celui qu'il a avec sa conjointe) :
     // on coche les deux et on relie d'un seul clic.
+    // Le lot est dans deux dossiers ; le premier a le même nom de courriel chez un
+    // autre fournisseur (ce qui empêchait la liaison automatique).
+    lots_demande: [{ lot: "5612384", dossiers: [{ id: 101, nom: "GAGNON PIERRE" }, { id: 103, nom: "GAGNON PIERRE ET LUCIE" }] }],
+    courriel_dossiers: [],
     suggestions: [
-      { id: 101, nom: "GAGNON PIERRE", no_prod: "000000041234", municipalite: "Saint-Raymond", a_compte: false, score: 190, indices: ["lot", "nom", "municipalite"] },
-      { id: 103, nom: "GAGNON PIERRE ET LUCIE", no_prod: "GAGP00009012", municipalite: "Saint-Raymond", a_compte: false, score: 190, indices: ["lot", "nom", "municipalite"] },
-      { id: 102, nom: "GAGNON PIERRE-LUC", no_prod: "GAGP00005678", municipalite: "Pont-Rouge", a_compte: true, score: 60, indices: ["nom"] },
+      { id: 101, nom: "GAGNON PIERRE", no_prod: "000000041234", municipalite: "Saint-Raymond", a_compte: false, score: 230,
+        indices: ["lot", "nom", "courriel", "municipalite"], courriel: "meme_nom", courriel_domaines: ["exemple.ca"],
+        lots_dossier: [{ lot: "5612384", demande: true }, { lot: "5612390", demande: false }, { lot: "5612391", demande: false }],
+        municipalites: ["Saint-Raymond"], superficie: 42.7, nb_documents: 6 },
+      { id: 103, nom: "GAGNON PIERRE ET LUCIE", no_prod: "GAGP00009012", municipalite: "Saint-Raymond", a_compte: false, score: 190,
+        indices: ["lot", "nom", "municipalite"], courriel: "aucun", courriel_domaines: [],
+        lots_dossier: [{ lot: "5612384", demande: true }], municipalites: ["Saint-Raymond"], superficie: 18.2, nb_documents: 2 },
+      { id: 102, nom: "GAGNON PIERRE-LUC", no_prod: "GAGP00005678", municipalite: "Pont-Rouge", a_compte: true, score: 60,
+        indices: ["nom"], courriel: "autre", courriel_domaines: ["exemple.org"],
+        lots_dossier: [{ lot: "4011220", demande: false }], municipalites: ["Pont-Rouge"], superficie: 9.5, nb_documents: 0 },
     ],
   },
   {
     id: 2, courriel: "boises.lachance@exemple.test", nom: "Boisés Lachance inc.", municipalite: "Lyster",
     telephone: null, no_producteur: "LACB00009911", cree_le: new Date(Date.now() - 86400000).toISOString(),
+    lots_demande: [], courriel_dossiers: [],
     suggestions: [],
   },
 ];
@@ -90,6 +102,7 @@ export default function EspaceClientDemo() {
             onRelier={(d) => setDemandes((l) => l.filter((x) => x.id !== d.id))}
             onChercher={() => {}}
             onRefuser={(d) => setDemandes((l) => l.filter((x) => x.id !== d.id))}
+            onVoir={() => {}}
           />
           {demandes.length === 0 && <p className="text-[15px] text-cfrq-ink/60">Plus aucune demande en attente.</p>}
         </main>

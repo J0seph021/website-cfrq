@@ -34,13 +34,24 @@ export type Moi = {
 
 const nfEnt = new Intl.NumberFormat("fr-CA", { maximumFractionDigits: 0 });
 
-// indices : pourquoi le dossier est proposé (lot, no_producteur, nom ou nom_partiel, municipalite),
-// calculés par portail_demandes_acces.
+// indices : pourquoi le dossier est proposé (lot, no_producteur, nom ou nom_partiel, courriel,
+// municipalite), calculés par portail_demandes_acces. Les champs suivants (courriel au dossier,
+// lots, municipalités, superficie, documents) viennent de la migration
+// 20261218200000_demandes_acces_pourquoi.sql : absents avant elle, l'écran s'en passe.
 export type SuggestionDossier = {
   id: number; nom: string | null; no_prod: string | null; municipalite: string | null;
   a_compte: boolean; score: number; indices?: string[];
+  // Le courriel inscrit à ce dossier dans PlaniLogix, comparé à celui du compte :
+  // même nom avant le @ (autre domaine), un autre courriel, ou aucun.
+  courriel?: "meme_nom" | "autre" | "aucun";
+  courriel_domaines?: string[];
+  lots_dossier?: { lot: string; demande: boolean }[];
+  municipalites?: string[];
+  superficie?: number | null;
+  nb_documents?: number;
 };
 export type DossierChoisi = { id: number; nom: string | null };
+type DossierNomme = { id: number; nom: string | null };
 export type DemandeAccesEmploye = {
   id: number;
   courriel: string;
@@ -51,6 +62,11 @@ export type DemandeAccesEmploye = {
   lots?: string | null;
   cree_le: string;
   suggestions: SuggestionDossier[];
+  // Dossiers dont le courriel est EXACTEMENT celui du compte : la synchro des
+  // courriels les relie d'elle-même (15 min au plus).
+  courriel_dossiers?: DossierNomme[];
+  // Chaque lot nommé par le client, et les dossiers de l'espace client qui l'ont.
+  lots_demande?: { lot: string; dossiers: DossierNomme[] }[];
 };
 
 /* ------------------------------------------------------------------ */
@@ -65,8 +81,66 @@ const LIBELLES_INDICES: Record<string, string> = {
   no_producteur: "le nº de producteur",
   nom: "le nom",
   nom_partiel: "une partie du nom",
+  courriel: "le courriel (même nom avant le @)",
   municipalite: "la municipalité",
 };
+
+const nfHa = new Intl.NumberFormat("fr-CA", { maximumFractionDigits: 1 });
+
+// « 6282067 » s'écrit « 6 282 067 », comme dans PlaniLogix.
+function formatLot(lot: string): string {
+  const c = lot.replace(/\s/g, "");
+  return /^\d{7}$/.test(c) ? `${c[0]} ${c.slice(1, 4)} ${c.slice(4)}` : lot;
+}
+
+function listeNoms(noms: string[]): string {
+  return noms.length > 1 ? `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}` : noms[0] ?? "";
+}
+
+function domaineDe(courriel: string): string {
+  return courriel.split("@")[1]?.toLowerCase() ?? "";
+}
+
+// Apple : une adresse me.com ou mac.com a aussi son icloud.com, au même nom.
+const DOMAINES_APPLE = new Set(["me.com", "mac.com", "icloud.com"]);
+
+// Ce que le courriel inscrit au dossier dit, comparé à celui du compte.
+function phraseCourriel(s: SuggestionDossier, courrielCompte: string): string | null {
+  if (!s.courriel) return null;
+  const compte = domaineDe(courrielCompte);
+  const domaines = (s.courriel_domaines ?? []).filter(Boolean);
+  if (s.courriel === "aucun") return "Aucun courriel à ce dossier dans PlaniLogix.";
+  if (s.courriel === "autre") {
+    return domaines.length > 0
+      ? `Un autre courriel est inscrit à ce dossier (chez ${listeNoms(domaines)}).`
+      : "Un autre courriel est inscrit à ce dossier.";
+  }
+  const ailleurs = domaines.filter((x) => x !== compte);
+  let phrase = `Même nom avant le @ que le compte${ailleurs.length > 0 ? `, mais chez ${listeNoms(ailleurs)} (le compte : ${compte})` : ""} : très probablement la même personne.`;
+  if (DOMAINES_APPLE.has(compte) && ailleurs.some((x) => DOMAINES_APPLE.has(x))) {
+    phrase += " Chez Apple, une adresse me.com ou mac.com a aussi son icloud.com, au même nom.";
+  }
+  return phrase;
+}
+
+// Pourquoi le compte ne s'est pas relié tout seul.
+function phrasePourquoi(d: DemandeAccesEmploye): string {
+  const exacts = d.courriel_dossiers ?? [];
+  if (exacts.length > 0) {
+    return `Le courriel de ce compte est déjà celui ${exacts.length > 1 ? "des dossiers" : "du dossier"} ${nomsDossiers(exacts)} : l'accès s'ouvrira tout seul d'ici 15 minutes, sans rien faire.`;
+  }
+  return `Pourquoi ce n'est pas automatique : l'espace client relie tout seul un compte seulement quand son courriel est exactement celui d'un dossier dans PlaniLogix. Le courriel de ce compte (@${domaineDe(d.courriel)}) n'est inscrit à aucun dossier. Le nom, la municipalité ou le lot n'y changent rien.`;
+}
+
+// Les lots que le client a nommés, et où ils sont.
+function phraseLot(l: { lot: string; dossiers: DossierNomme[] }): string {
+  const lot = `Lot ${formatLot(l.lot)}`;
+  if (l.dossiers.length === 0) return `${lot} : dans aucun dossier de l'espace client.`;
+  if (l.dossiers.length === 1) return `${lot} : au dossier ${nomsDossiers(l.dossiers)}.`;
+  return `${lot} : dans ${l.dossiers.length} dossiers, ${nomsDossiers(l.dossiers)}. Vente ou doublon : vérifiez dans PlaniLogix lequel est le bon.`;
+}
+
+const LOTS_MONTRES = 8;
 
 function phraseIndices(indices?: string[]): string | null {
   const l = (indices ?? []).map((i) => LIBELLES_INDICES[i]).filter(Boolean);
@@ -87,6 +161,7 @@ export function DemandesAccesVue({
   onRelier,
   onChercher,
   onRefuser,
+  onVoir,
 }: {
   demandes: DemandeAccesEmploye[];
   occupe: number | null;
@@ -96,6 +171,9 @@ export function DemandesAccesVue({
   onRelier: (d: DemandeAccesEmploye, dossiers: DossierChoisi[]) => void;
   onChercher: (d: DemandeAccesEmploye) => void;
   onRefuser: (d: DemandeAccesEmploye) => void;
+  // Ouvre le dossier tel que le client le verra (vue employé) ; « Changer de
+  // client » ramène ici.
+  onVoir?: (s: SuggestionDossier) => void;
 }) {
   // Cases cochées ou décochées par l'employé ; sans choix, une suggestion est
   // décochée et un dossier ajouté par la recherche est coché.
@@ -133,13 +211,28 @@ export function DemandesAccesVue({
                   Refuser
                 </button>
               </div>
+              <p className="mt-2.5 rounded-lg bg-[#fff6dc] px-3.5 py-2 text-[13px] leading-relaxed text-[#6b4e00]">{phrasePourquoi(d)}</p>
+              {(d.lots_demande ?? []).length > 0 && (
+                <ul className="mt-2 space-y-0.5 text-[13px] text-cfrq-ink/70">
+                  {(d.lots_demande ?? []).map((l) => (
+                    <li key={l.lot} className={l.dossiers.length > 1 ? "text-[#6b4e00]" : undefined}>{phraseLot(l)}</li>
+                  ))}
+                </ul>
+              )}
               {liste.length > 0 ? (
                 <ul className="mt-3 space-y-2">
                   {liste.map(({ s, ajout }) => {
                     const indices = phraseIndices(s.indices);
+                    const courriel = phraseCourriel(s, d.courriel);
+                    const lots = s.lots_dossier ?? [];
+                    const propriete = [
+                      (s.municipalites ?? []).length > 0 ? `Propriété${(s.municipalites ?? []).length > 1 ? "s" : ""} à ${listeNoms(s.municipalites ?? [])}` : null,
+                      s.superficie ? `${nfHa.format(s.superficie)} ha` : null,
+                      s.nb_documents !== undefined ? (s.nb_documents > 0 ? `${nfEnt.format(s.nb_documents)} document${s.nb_documents > 1 ? "s" : ""}` : "aucun document") : null,
+                    ].filter(Boolean).join(" · ");
                     return (
-                      <li key={s.id}>
-                        <label className="flex cursor-pointer items-start gap-3 rounded-lg bg-white px-3.5 py-2.5 transition-colors hover:bg-cfrq-tint/40">
+                      <li key={s.id} className="flex items-start gap-2 rounded-lg bg-white transition-colors hover:bg-cfrq-tint/40">
+                        <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 px-3.5 py-2.5">
                           <input
                             type="checkbox"
                             checked={coche(s.id, ajout)}
@@ -153,8 +246,37 @@ export function DemandesAccesVue({
                             {s.a_compte && <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-[#fff6dc] px-2 py-0.5 text-[12px] text-[#6b4e00]">a déjà un compte</span>}
                             {ajout && <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-cfrq-tint px-2 py-0.5 text-[12px] text-cfrq-leaf">ajouté par la recherche</span>}
                             {indices && <span className="mt-0.5 block text-[12.5px] text-cfrq-ink/50">{indices}</span>}
+                            {lots.length > 0 && (
+                              <span className="mt-0.5 block text-[12.5px] text-cfrq-ink/60">
+                                {lots.length > 1 ? "Lots : " : "Lot : "}
+                                {lots.slice(0, LOTS_MONTRES).map((l, i) => (
+                                  <span key={l.lot}>
+                                    {i > 0 && ", "}
+                                    {l.demande ? <strong className="font-semibold text-cfrq-deep">{formatLot(l.lot)} ✓</strong> : formatLot(l.lot)}
+                                  </span>
+                                ))}
+                                {lots.length > LOTS_MONTRES && ` et ${lots.length - LOTS_MONTRES} autres`}
+                              </span>
+                            )}
+                            {propriete && <span className="mt-0.5 block text-[12.5px] text-cfrq-ink/60">{propriete}</span>}
+                            {courriel && (
+                              <span className={`mt-0.5 block text-[12.5px] ${s.courriel === "meme_nom" ? "font-medium text-cfrq-leaf" : "text-cfrq-ink/60"}`}>
+                                {courriel}
+                              </span>
+                            )}
                           </span>
                         </label>
+                        {onVoir && (
+                          <button
+                            type="button"
+                            onClick={() => onVoir(s)}
+                            disabled={enCours}
+                            title="Ouvre l'espace de ce dossier tel que le client le verra. « Changer de client » vous ramène ici."
+                            className="mr-3 mt-2.5 shrink-0 whitespace-nowrap text-[13px] font-medium text-cfrq-leaf underline-offset-2 hover:underline disabled:opacity-50"
+                          >
+                            Voir ce dossier →
+                          </button>
+                        )}
                       </li>
                     );
                   })}
@@ -307,9 +429,15 @@ export function ChoixClient({
       setAjouts((a) => ({ ...a, [demandeActive.id]: [...(a[demandeActive.id] ?? []), ajout] }));
       return;
     }
+    await voirDossier(c.id);
+  }
+
+  // Ouvre un dossier dans la vue employé : depuis la liste, ou « Voir ce dossier »
+  // d'une demande d'accès (pour vérifier avant de relier).
+  async function voirDossier(id: number) {
     if (ouverture) return;
-    setOuverture(c.id);
-    const { error } = await supabase.rpc("portail_voir_client", { p_producteur_id: c.id });
+    setOuverture(id);
+    const { error } = await supabase.rpc("portail_voir_client", { p_producteur_id: id });
     if (error) {
       setErreur("Ce dossier n'a pas pu être ouvert. Réessayez.");
       setOuverture(null);
@@ -327,7 +455,15 @@ export function ChoixClient({
           ✓ {annonce}
         </p>
       )}
-      <DemandesAccesVue demandes={demandes} occupe={occupe} ajouts={ajouts} onRelier={relier} onChercher={chercher} onRefuser={refuser} />
+      <DemandesAccesVue
+        demandes={demandes}
+        occupe={occupe}
+        ajouts={ajouts}
+        onRelier={relier}
+        onChercher={chercher}
+        onRefuser={refuser}
+        onVoir={(s) => voirDossier(s.id)}
+      />
       {demandeActive && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fff6dc] px-4 py-3 text-[14px] text-[#6b4e00]">
           <span>

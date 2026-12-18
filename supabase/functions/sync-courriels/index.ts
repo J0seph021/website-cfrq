@@ -43,9 +43,16 @@ const LOT = 500;
 const PRODUCTEUR_DEMO_MIN = 900000;
 
 // Même calcul que public.courriel_empreinte() dans le portail.
+// local_hash (la partie avant le @) et domaine (la partie après) servent à la vue
+// employé des demandes d'accès : « même nom avant le @, mais chez icloud.com »
+// (Pierre Lachance, 2026-12-18 : @me.com au compte, @icloud.com au dossier).
+// Jamais à une liaison automatique, qui reste au courriel exact. Le portail compare
+// local_hash au même calcul (migration 20261218200000_demandes_acces_pourquoi.sql).
 const SQL_EMPREINTES = `
   SELECT DISTINCT p.id AS producteur_id,
-         encode(sha256(convert_to(c, 'UTF8')), 'hex') AS courriel_hash
+         encode(sha256(convert_to(c, 'UTF8')), 'hex') AS courriel_hash,
+         encode(sha256(convert_to(split_part(c, '@', 1), 'UTF8')), 'hex') AS local_hash,
+         split_part(c, '@', 2) AS domaine
   FROM planilogix.producteur p
   CROSS JOIN LATERAL regexp_split_to_table(lower(trim(p.email)), '[;,[:space:]]+') AS c
   WHERE p.email IS NOT NULL
@@ -96,6 +103,8 @@ Deno.serve(async (req) => {
       .map((r: any) => ({
         producteur_id: Number(r.producteur_id),
         courriel_hash: String(r.courriel_hash),
+        local_hash: String(r.local_hash),
+        domaine: String(r.domaine),
         maj_le: maintenant,
       }));
     resume.source = rows.length;
