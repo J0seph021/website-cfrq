@@ -12,7 +12,7 @@
 --     automatique (20261009160000_liaison_par_courriel.sql) ne connaît que le
 --     courriel EXACT : elle n'a rien fait, et l'écran ne disait pas pourquoi. Le
 --     dossier était pourtant proposé (lot 6 282 067, numéro 27557 et nom
---     identiques) ; l'employée l'a ouvert, puis l'a laissé sans le relier. Le nom
+--     identiques) ; il a été ouvert dans la vue employé, puis laissé. Le nom
 --     et la municipalité (« St-Jean-d'Orléans » au lieu de
 --     « Saint-Jean-de-l'Île-d'Orléans ») n'empêchent jamais la liaison
 --     automatique : seul le courriel compte. La municipalité, elle, ne comptait
@@ -52,7 +52,7 @@
 -- écrit local_hash et domaine : avant ces colonnes, son upsert échouerait).
 -- Pour défaire : réappliquer portail_demandes_acces de
 -- 20261009160000_liaison_par_courriel.sql ; les colonnes et mots_municipalite
--- peut rester (personne d'autre ne la lit).
+-- peuvent rester (personne d'autre ne les lit).
 
 -- ---------------------------------------------------------------- colonnes
 alter table public.producteurs_courriels
